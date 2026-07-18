@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NutriGuide — Your Personal Nutrition Assistant</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: #ffffff;
+      color: #1f2328;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; color: #3b82d4; letter-spacing: -0.5px; }
+    .nav-logo span { color: #1f2328; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { text-decoration: none; color: #57606a; font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: #3b82d4; }
+
+    /* HERO */
+    .hero { background: #f7f8fa; border-bottom: 1px solid #e5e7eb; padding: 72px 32px; text-align: center; }
+    .hero h1 { font-size: 38px; font-weight: 700; color: #1f2328; max-width: 640px; margin: 0 auto 16px; line-height: 1.25; }
+    .hero h1 span { color: #3b82d4; }
+    .hero p { color: #57606a; font-size: 16px; max-width: 520px; margin: 0 auto 32px; }
+    .btn { display: inline-block; padding: 12px 28px; background: #3b82d4; color: #fff; border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; }
+    .btn-outline { background: transparent; color: #3b82d4; border: 1.5px solid #3b82d4; margin-left: 12px; }
+
+    /* STATS */
+    .stats { display: flex; justify-content: center; gap: 0; border-bottom: 1px solid #e5e7eb; }
+    .stat-item { flex: 1; max-width: 220px; text-align: center; padding: 32px 16px; border-right: 1px solid #e5e7eb; }
+    .stat-item:last-child { border-right: none; }
+    .stat-item .num { font-size: 28px; font-weight: 700; color: #3b82d4; }
+    .stat-item .label { font-size: 13px; color: #57606a; margin-top: 4px; }
+
+    /* SECTION */
+    .section { padding: 64px 32px; max-width: 960px; margin: 0 auto; }
+    .section-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; color: #1f2328; }
+    .section-sub { color: #57606a; margin-bottom: 40px; font-size: 14px; }
+
+    /* CARDS */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .card { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px 20px; }
+    .card-icon { width: 36px; height: 36px; border-radius: 8px; background: #3b82d4; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .card-icon svg { width: 18px; height: 18px; fill: #fff; }
+    .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: #57606a; }
+
+    /* TRACKER */
+    .tracker { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 10px; padding: 32px; }
+    .tracker h3 { font-size: 17px; font-weight: 600; margin-bottom: 24px; }
+    .macro-row { margin-bottom: 20px; }
+    .macro-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .macro-label { font-weight: 600; color: #1f2328; }
+    .macro-val { color: #57606a; }
+    .bar-bg { background: #e5e7eb; border-radius: 999px; height: 8px; }
+    .bar-fill { height: 8px; border-radius: 999px; }
+    .bar-carbs   { background: #3b82d4; width: 62%; }
+    .bar-protein { background: #7c5cd8; width: 28%; }
+    .bar-fat     { background: #e9a84c; width: 22%; }
+    .bar-fiber   { background: #4caf7d; width: 45%; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: #f7f8fa; border-bottom: 2px solid #e5e7eb; }
+    th { padding: 12px 16px; text-align: left; font-weight: 600; color: #1f2328; font-size: 13px; }
+    td { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; color: #57606a; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-green  { background: #d1fadf; color: #1a7f4b; }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+    .badge-orange { background: #fef3c7; color: #92400e; }
+
+    /* TIPS */
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .tip-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; display: flex; gap: 16px; align-items: flex-start; }
+    .tip-num { width: 32px; height: 32px; min-width: 32px; background: #3b82d4; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+    .tip-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .tip-card p  { font-size: 13px; color: #57606a; }
+
+    .divider { border: none; border-top: 1px solid #e5e7eb; margin: 0; }
+
+    footer { text-align: center; padding: 28px 16px; font-size: 12px; color: #57606a; border-top: 1px solid #e5e7eb; }
+
+    /* Watson Chat Widget anchor */
+    #root { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Nutri<span>Guide</span></div>
+    <ul class="nav-links">
+      <li><a href="#nutrients">Nutrients</a></li>
+      <li><a href="#tracker">Tracker</a></li>
+      <li><a href="#mealplan">Meal Plan</a></li>
+      <li><a href="#tips">Tips</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Smarter Eating Starts with <span>Better Nutrition</span></h1>
+    <p>Track your macros, explore balanced meal plans, and get personalised guidance powered by AI — all in one place.</p>
+    <a class="btn" href="#mealplan">Explore Meal Plans</a>
+    <a class="btn btn-outline" href="#tracker">View Tracker</a>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-item"><div class="num">2,000</div><div class="label">Daily Calories (avg adult)</div></div>
+    <div class="stat-item"><div class="num">50g</div><div class="label">Protein Goal / Day</div></div>
+    <div class="stat-item"><div class="num">25g</div><div class="label">Dietary Fibre / Day</div></div>
+    <div class="stat-item"><div class="num">8</div><div class="label">Glasses of Water / Day</div></div>
+    <div class="stat-item"><div class="num">5+</div><div class="label">Fruit &amp; Veg Servings</div></div>
+  </div>
+
+  <!-- NUTRIENTS -->
+  <section class="section" id="nutrients">
+    <div class="section-title">Essential Nutrients</div>
+    <div class="section-sub">The six key nutrient groups your body needs every day.</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        </div>
+        <h3>Carbohydrates</h3>
+        <p>Primary energy source. Aim for complex carbs: oats, brown rice, legumes, and vegetables.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#7c5cd8;">
+          <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.53 16.5 1 14.64 1c-1.04 0-1.96.5-2.64 1.28L12 2.29l-.01-.02C11.31 1.5 10.4 1 9.36 1 7.5 1 6 2.53 6 4.64c0 .48.11.92.18 1.36H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+        </div>
+        <h3>Proteins</h3>
+        <p>Builds and repairs tissues. Sources: chicken, fish, eggs, tofu, lentils, and Greek yoghurt.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#e9a84c;">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 17.93V18a1 1 0 0 0-2 0v1.93A8.001 8.001 0 0 1 4.07 13H6a1 1 0 0 0 0-2H4.07A8.001 8.001 0 0 1 11 4.07V6a1 1 0 0 0 2 0V4.07A8.001 8.001 0 0 1 19.93 11H18a1 1 0 0 0 0 2h1.93A8.001 8.001 0 0 1 13 19.93z"/></svg>
+        </div>
+        <h3>Healthy Fats</h3>
+        <p>Supports brain health and hormones. Choose avocado, nuts, olive oil, and fatty fish.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#4caf7d;">
+          <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21h3.4c.43-1.08.9-2.12 1.41-3.03 1.5.16 2.98.89 4.37 2.03C13 22 15 22 17 21.5c3.5-1 5-4.5 5-8C22 7 17 8 17 8z"/></svg>
+        </div>
+        <h3>Vitamins</h3>
+        <p>Regulates body processes. Eat a colourful variety of fruits and vegetables daily.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#e05c5c;">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        </div>
+        <h3>Minerals</h3>
+        <p>Calcium, iron, zinc and more. Found in dairy, leafy greens, seeds, and whole grains.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#29b6ca;">
+          <svg viewBox="0 0 24 24"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>
+        </div>
+        <h3>Water</h3>
+        <p>Essential for every cell. Drink at least 8 cups (2L) per day, more if active.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- TRACKER -->
+  <section class="section" id="tracker">
+    <div class="section-title">Daily Macro Tracker</div>
+    <div class="section-sub">A snapshot of recommended daily macro distribution for an average adult (2,000 kcal).</div>
+    <div class="tracker">
+      <h3>Today's Macronutrient Overview</h3>
+      <div class="macro-row">
+        <div class="macro-header"><span class="macro-label">Carbohydrates</span><span class="macro-val">248g / 400g</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-carbs"></div></div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-header"><span class="macro-label">Protein</span><span class="macro-val">42g / 150g</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-protein"></div></div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-header"><span class="macro-label">Healthy Fats</span><span class="macro-val">15g / 65g</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-fat"></div></div>
+      </div>
+      <div class="macro-row" style="margin-bottom:0;">
+        <div class="macro-header"><span class="macro-label">Dietary Fibre</span><span class="macro-val">11g / 25g</span></div>
+        <div class="bar-bg"><div class="bar-fill bar-fiber"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- MEAL PLAN -->
+  <section class="section" id="mealplan">
+    <div class="section-title">Weekly Meal Plan</div>
+    <div class="section-sub">A balanced 5-day plan covering all major food groups.</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Category</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Monday</strong></td>
+            <td>Oats with berries &amp; chia seeds</td>
+            <td>Grilled chicken salad</td>
+            <td>Salmon with quinoa &amp; broccoli</td>
+            <td><span class="badge badge-green">High Protein</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tuesday</strong></td>
+            <td>Greek yoghurt &amp; granola</td>
+            <td>Lentil soup with wholegrain bread</td>
+            <td>Stir-fry tofu with brown rice</td>
+            <td><span class="badge badge-purple">Plant-Based</span></td>
+          </tr>
+          <tr>
+            <td><strong>Wednesday</strong></td>
+            <td>Avocado toast &amp; poached eggs</td>
+            <td>Turkey wrap with hummus</td>
+            <td>Beef &amp; vegetable stew</td>
+            <td><span class="badge badge-blue">Balanced</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thursday</strong></td>
+            <td>Smoothie bowl (banana, spinach, almond milk)</td>
+            <td>Chickpea &amp; feta salad</td>
+            <td>Baked cod with sweet potato</td>
+            <td><span class="badge badge-green">High Fibre</span></td>
+          </tr>
+          <tr>
+            <td><strong>Friday</strong></td>
+            <td>Whole wheat pancakes with honey</td>
+            <td>Tuna &amp; mixed greens bowl</td>
+            <td>Chicken stir-fry with noodles</td>
+            <td><span class="badge badge-orange">Energy Boost</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- TIPS -->
+  <section class="section" id="tips">
+    <div class="section-title">Top Nutrition Tips</div>
+    <div class="section-sub">Simple habits that make a big difference to your health.</div>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="tip-num">1</div><div><h4>Eat the Rainbow</h4><p>Consuming a variety of coloured fruits and vegetables ensures a wide range of vitamins, minerals, and antioxidants.</p></div></div>
+      <div class="tip-card"><div class="tip-num">2</div><div><h4>Prioritise Whole Foods</h4><p>Choose minimally processed foods over packaged alternatives to reduce added sugars, salt, and unhealthy fats.</p></div></div>
+      <div class="tip-card"><div class="tip-num">3</div><div><h4>Don't Skip Breakfast</h4><p>A nutritious breakfast kick-starts your metabolism and improves concentration and energy throughout the morning.</p></div></div>
+      <div class="tip-card"><div class="tip-num">4</div><div><h4>Stay Hydrated</h4><p>Often we confuse thirst with hunger. Drink a glass of water before meals and keep a bottle nearby throughout the day.</p></div></div>
+      <div class="tip-card"><div class="tip-num">5</div><div><h4>Mind Your Portions</h4><p>Use smaller plates, eat slowly, and listen to your body's fullness cues to avoid overeating even healthy foods.</p></div></div>
+      <div class="tip-card"><div class="tip-num">6</div><div><h4>Plan Ahead</h4><p>Meal prepping on weekends reduces reliance on fast food during busy weekdays and helps you stay on track.</p></div></div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2025 NutriGuide &mdash; Personalised Nutrition powered by IBM Watson Orchestrate
+  </footer>
+
+  <!-- Watson Orchestrate Chat Widget anchor -->
+  <div id="root"></div>
+
+  <script>
+    window.wxOConfiguration = {
+      orchestrationID: "3dff5b50401142b1897d608b4fe7022f_41a8064e-bdd4-454a-b6c3-a24fe2e54b98",
+      hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+      rootElementID: "root",
+      deploymentPlatform: "ibmcloud",
+      crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/3dff5b50401142b1897d608b4fe7022f:41a8064e-bdd4-454a-b6c3-a24fe2e54b98::",
+      chatOptions: {
+        agentId: "9a94b79f-c536-4532-92fd-f39174d96ccb"
+      }
+    };
+    setTimeout(function () {
+      var script = document.createElement('script');
+      script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
+      script.addEventListener('load', function () {
+        wxoLoader.init();
+      });
+      document.head.appendChild(script);
+    }, 0);
+  </script>
+
+</body>
+</html>
